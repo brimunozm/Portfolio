@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Butter Fly - 100 Level Cash Collector</title>
+    <!-- Google Fonts for Cursive & Clean UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@500;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ==========================================================================
+           PORTFOLIO THEME & LAYOUT STYLING
+           Colors: Pink (#ffdef6), Cream (#faf1e6), Black (#111111), Accent Red (#e60023)
+           ========================================================================== */
+        :root {
+            --pink-main: #ffdef6;
+            --cream-main: #faf1e6;
+            --black-ink: #111111;
+            --red-glam: #e60023;
+            --butter-yellow: #ffe875;
+            --cash-green: #2ecc71;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: var(--black-ink);
+            color: var(--black-ink);
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+            padding: 12px;
+            /* Subtle procedural leopard-inspired radial background pattern */
+            background-image: 
+                radial-gradient(circle at 20% 25%, rgba(255, 222, 246, 0.08) 0%, transparent 18%),
+                radial-gradient(circle at 75% 65%, rgba(230, 0, 35, 0.08) 0%, transparent 22%);
+        }
+
+        /* Main Game Frame */
+        .game-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 820px;
+            background: var(--cream-main);
+            border: 4px solid var(--pink-main);
+            border-radius: 28px;
+            box-shadow: 0 18px 45px rgba(255, 222, 246, 0.25), 0 0 0 4px var(--black-ink);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Banner */
+        .game-header {
+            background: var(--black-ink);
+            color: var(--pink-main);
+            padding: 10px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 3px solid var(--red-glam);
+            gap: 10px;
+        }
+
+        .brand-title {
+            font-family: 'Pacifico', cursive;
+            font-size: 1.9rem;
+            color: var(--pink-main);
+            text-shadow: 2px 2px 0px var(--red-glam);
+            letter-spacing: 1px;
+            line-height: 1.1;
+        }
+
+        .hud-stats {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .stat-pill {
+            background: var(--cream-main);
+            color: var(--black-ink);
+            border: 2px solid var(--pink-main);
+            border-radius: 999px;
+            padding: 5px 14px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 3px 0 var(--red-glam);
+        }
+
+        .stat-pill span.highlight {
+            color: var(--red-glam);
+            font-size: 1.05rem;
+        }
+
+        .mute-corner-btn {
+            background: linear-gradient(180deg, var(--pink-main) 0%, #f7b5e6 100%);
+            color: var(--black-ink);
+            border: 2px solid var(--cream-main);
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 800;
+            font-size: 0.82rem;
+            cursor: pointer;
+            box-shadow: 0 3px 0 var(--red-glam);
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+
+        .mute-corner-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 0 var(--red-glam);
+        }
+
+        .mute-corner-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 var(--red-glam);
+        }
+
+        .mute-corner-btn.is-muted {
+            background: linear-gradient(180deg, var(--red-glam) 0%, #b8001c 100%);
+            color: var(--cream-main);
+            border-color: var(--pink-main);
+            box-shadow: 0 3px 0 #59000d;
+        }
+
+        /* Canvas Container */
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 480px;
+            background: var(--cream-main);
+            cursor: pointer;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Overlay Screens (Start, Game Over, Victory) */
+        .overlay-screen {
+            position: absolute;
+            inset: 0;
+            background: rgba(17, 17, 17, 0.78);
+            backdrop-filter: blur(4px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+            z-index: 10;
+            transition: opacity 0.25s ease;
+        }
+
+        .overlay-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .overlay-card {
+            background: var(--cream-main);
+            border: 4px solid var(--black-ink);
+            box-shadow: 0 10px 0 var(--red-glam), 0 0 0 4px var(--pink-main);
+            border-radius: 26px;
+            padding: 26px 32px;
+            max-width: 440px;
+            width: 100%;
+        }
+
+        .overlay-card h2 {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.3rem;
+            color: var(--black-ink);
+            text-shadow: 2px 2px 0 var(--pink-main);
+            margin-bottom: 8px;
+        }
+
+        .overlay-card p {
+            font-size: 0.98rem;
+            color: #222;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        .badge-tip {
+            display: inline-block;
+            background: var(--pink-main);
+            border: 2px solid var(--black-ink);
+            border-radius: 14px;
+            padding: 6px 14px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 18px;
+        }
+
+        /* Styled Game Buttons */
+        .controls-bar {
+            background: var(--black-ink);
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            border-top: 3px solid var(--pink-main);
+        }
+
+        .btn-glam {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 800;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 11px 24px;
+            border-radius: 999px;
+            border: 3px solid var(--black-ink);
+            background: linear-gradient(180deg, var(--pink-main) 0%, #f7b5e6 100%);
+            color: var(--black-ink);
+            box-shadow: 0 5px 0 var(--red-glam);
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+
+        .btn-glam:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 var(--red-glam);
+        }
+
+        .btn-glam:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 var(--red-glam);
+        }
+
+        .btn-red {
+            background: linear-gradient(180deg, var(--red-glam) 0%, #b8001c 100%);
+            color: var(--cream-main);
+            border-color: var(--pink-main);
+            box-shadow: 0 5px 0 #59000d;
+        }
+
+        .btn-red:hover {
+            box-shadow: 0 7px 0 #59000d;
+        }
+
+        .btn-red:active {
+            box-shadow: 0 2px 0 #59000d;
+        }
+
+        /* Responsive Tweaks */
+        @media (max-width: 600px) {
+            .canvas-container {
+                height: 410px;
+            }
+            .brand-title {
+                font-size: 1.55rem;
+            }
+            .stat-pill {
+                padding: 4px 10px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-wrapper">
+        <!-- Top Header & Live Scoreboard -->
+        <header class="game-header">
+            <div class="brand-title">Butter Fly</div>
+            <div class="hud-stats">
+                <div class="stat-pill">LEVEL: <span id="hud-level" class="highlight">1</span> / 100</div>
+                <div class="stat-pill">CASH: $<span id="hud-cash" class="highlight">0</span></div>
+                <div class="stat-pill">BEST LVL: <span id="hud-best" class="highlight">1</span></div>
+                <button class="mute-corner-btn" id="top-mute-btn" title="Mute or Unmute Fairy Audio">🔊 Mute</button>
+            </div>
+        </header>
+
+        <!-- Main Game Canvas Area -->
+        <div class="canvas-container" id="canvas-wrapper">
+            <canvas id="gameCanvas"></canvas>
+
+            <!-- Start Screen Overlay -->
+            <div class="overlay-screen" id="start-overlay">
+                <div class="overlay-card">
+                    <h2>Butter Fly</h2>
+                    <p>Flap your winged stick of butter through <strong>100 glamorous levels</strong> and collect stacks of cash!</p>
+                    <div class="badge-tip">PRESS SPACEBAR (OR TAP) TO FLAP</div>
+                    <br>
+                    <button class="btn-glam btn-red" id="start-btn">Start Flying</button>
+                </div>
+            </div>
+
+            <!-- Game Over Overlay -->
+            <div class="overlay-screen hidden" id="gameover-overlay">
+                <div class="overlay-card">
+                    <h2>Butter Splat!</h2>
+                    <p id="gameover-msg">You banged into an obstacle on Level 1!</p>
+                    <div class="badge-tip" id="gameover-stats">Cash Collected: $0</div>
+                    <br>
+                    <button class="btn-glam btn-red" id="restart-btn">Try Again</button>
+                </div>
+            </div>
+
+            <!-- Victory Screen Overlay (Level 100 Completed) -->
+            <div class="overlay-screen hidden" id="victory-overlay">
+                <div class="overlay-card">
+                    <h2>100 Levels Cleared!</h2>
+                    <p>Iconic! Your stick of butter conquered all 100 levels in pure luxury!</p>
+                    <div class="badge-tip" id="victory-stats">Total Cash: $0</div>
+                    <br>
+                    <button class="btn-glam btn-red" id="play-again-btn">Play Again</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Action Buttons (Outside Canvas) -->
+        <div class="controls-bar">
+            <button class="btn-glam" id="flap-btn">Flap Wings (Space)</button>
+            <button class="btn-glam btn-red" id="mute-btn">Sound: ON</button>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           EASY GAME TUNING CONSTANTS (TWEAK THESE NUMBERS ANYTIME!)
+           ========================================================================== */
+        const BASE_GAME_SPEED       = 4.1;     // Horizontal scroll speed of obstacles & cash
+        const SPEED_GAIN_PER_LEVEL  = 0.025;   // Extra speed added per level up to Level 100
+        const JUMP_STRENGTH         = -7.4;    // Upward flap velocity when pressing Spacebar
+        const GRAVITY_FORCE         = 0.34;    // Downward pull of gravity on the butter stick
+        const OBSTACLE_SPAWN_FRAMES = 92;      // Frames between obstacle spawns (lower = closer)
+        const OBSTACLE_GAP_HEIGHT   = 158;     // Starting vertical opening size between pillars
+        const MIN_GAP_HEIGHT        = 112;     // Tightest vertical opening on high levels
+        const TOTAL_LEVELS          = 100;     // Total levels required to win the game
+        const CASH_VALUE            = 100;     // Dollar value awarded per stack of cash
+        const WAND_SPAWN_SECONDS    = 15;      // Rare glowing fairy wand spawn interval (seconds)
+        const SHIELD_DURATION_SEC   = 5;       // Magical shield duration in seconds
+
+        // Signature Color Palette
+        const COLORS = {
+            pink: '#ffdef6',
+            cream: '#faf1e6',
+            black: '#111111',
+            red: '#e60023',
+            butterBody: '#ffe875',
+            butterLight: '#fff6b3',
+            butterShade: '#f5c842',
+            cashGreen: '#2ecc71',
+            cashDark: '#1e8449'
+        };
+
+        /* ==========================================================================
+           PROCEDURAL LEOPARD PRINT TEXTURE GENERATOR (MATCHING ATTACHED FUR PHOTO)
+           ========================================================================== */
+        function createLeopardPattern(targetCtx) {
+            const pCanvas = document.createElement('canvas');
+            pCanvas.width = 96;
+            pCanvas.height = 96;
+            const pCtx = pCanvas.getContext('2d');
+
+            // Warm golden-cream to rich amber fur base gradient
+            const furGrad = pCtx.createLinearGradient(0, 0, 96, 96);
+            furGrad.addColorStop(0, '#f3d9a4');
+            furGrad.addColorStop(0.5, '#e2a765');
+            furGrad.addColorStop(1, '#f5deb3');
+            pCtx.fillStyle = furGrad;
+            pCtx.fillRect(0, 0, 96, 96);
+
+            // Subtle fine fur hair strokes for lush texture
+            pCtx.strokeStyle = 'rgba(130, 75, 28, 0.22)';
+            pCtx.lineWidth = 1;
+            for (let i = 0; i < 160; i++) {
+                const fx = (i * 29) % 96;
+                const fy = (i * 47) % 96;
+                pCtx.beginPath();
+                pCtx.moveTo(fx, fy);
+                pCtx.lineTo(fx + 3, fy + 4);
+                pCtx.stroke();
+            }
+
+            // Leopard rosettes matching the reference image (burnt-amber center + broken black ring)
+            const rosettes = [
+                { x: 22, y: 22, rx: 12, ry: 10, rot: 0.3 },
+                { x: 68, y: 20, rx: 11, ry: 9, rot: -0.4 },
+                { x: 48, y: 50, rx: 13, ry: 10, rot: 0.6 },
+                { x: 18, y: 72, rx: 11, ry: 9, rot: -0.2 },
+                { x: 76, y: 74, rx: 12, ry: 10, rot: 0.4 }
+            ];
+
+            rosettes.forEach(r => {
+                pCtx.save();
+                pCtx.translate(r.x, r.y);
+                pCtx.rotate(r.rot);
+
+                // Warm burnt-amber interior spot
+                pCtx.fillStyle = '#c47232';
+                pCtx.beginPath();
+                pCtx.ellipse(0, 0, r.rx * 0.62, r.ry * 0.62, 0, 0, Math.PI * 2);
+                pCtx.fill();
+
+                // Broken irregular black outer rosette petals
+                pCtx.fillStyle = COLORS.black;
+                const petals = [
+                    { a: -0.6, w: 5.2, h: 3.4 },
+                    { a: 0.8, w: 5.5, h: 3.6 },
+                    { a: 2.3, w: 4.8, h: 3.2 },
+                    { a: 3.7, w: 5.0, h: 3.4 }
+                ];
+                petals.forEach(pt => {
+                    const px = Math.cos(pt.a) * (r.rx * 0.75);
+                    const py = Math.sin(pt.a) * (r.ry * 0.75);
+                    pCtx.beginPath();
+                    pCtx.ellipse(px, py, pt.w, pt.h, pt.a + 1.2, 0, Math.PI * 2);
+                    pCtx.fill();
+                });
+
+                pCtx.restore();
+            });
+
+            // Small solid black accent spots between rosettes
+            const solidSpots = [
+                { x: 45, y: 14, r: 3.5 },
+                { x: 88, y: 46, r: 3.8 },
+                { x: 10, y: 46, r: 3.2 },
+                { x: 46, y: 84, r: 3.6 }
+            ];
+            pCtx.fillStyle = COLORS.black;
+            solidSpots.forEach(s => {
+                pCtx.beginPath();
+                pCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                pCtx.fill();
+            });
+
+            return targetCtx.createPattern(pCanvas, 'repeat');
+        }
+
+        /* ==========================================================================
+           WEB AUDIO SYNTHESIZER (FAIRY-TALE SPARKLE & HARP CHIMES - NO EXTERNAL URLS)
+           ========================================================================== */
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function playSparkleNote(freq, startTime, duration, volume = 0.12, waveType = 'sine') {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const overtone = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const overtoneGain = audioCtx.createGain();
+
+            osc.type = waveType;
+            osc.frequency.setValueAtTime(freq, startTime);
+
+            // Octave shimmer harmonic for a magical fairy-bell sparkle
+            overtone.type = 'triangle';
+            overtone.frequency.setValueAtTime(freq * 2, startTime);
+
+            gain.gain.setValueAtTime(0.0001, startTime);
+            gain.gain.linearRampToValueAtTime(volume, startTime + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+            overtoneGain.gain.setValueAtTime(0.0001, startTime);
+            overtoneGain.gain.linearRampToValueAtTime(volume * 0.35, startTime + 0.01);
+            overtoneGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 0.75);
+
+            osc.connect(gain);
+            overtone.connect(overtoneGain);
+            gain.connect(audioCtx.destination);
+            overtoneGain.connect(audioCtx.destination);
+
+            osc.start(startTime);
+            osc.stop(startTime + duration + 0.02);
+            overtone.start(startTime);
+            overtone.stop(startTime + duration + 0.02);
+        }
+
+        function playTone(type) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'flap') {
+                    // Airy fairy-wing flutter + delicate high pixie-dust sparkle
+                    const notes = [587.33, 783.99, 1046.5, 1318.51]; // D5 -> G5 -> C6 -> E6
+                    notes.forEach((n, idx) => {
+                        playSparkleNote(n, now + idx * 0.024, 0.14, 0.075, 'sine');
+                    });
+                } else if (type === 'cash') {
+                    // Sparkling fairy-tale harp & bell cascade for scoring cash
+                    const sparkleScale = [783.99, 987.77, 1174.66, 1567.98, 1975.53]; // G5 B5 D6 G6 B6
+                    sparkleScale.forEach((n, idx) => {
+                        playSparkleNote(n, now + idx * 0.042, 0.28, 0.11, 'sine');
+                    });
+                } else if (type === 'levelup') {
+                    // Enchanted fairy fanfare arpeggio for passing a level
+                    const fanfare = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98];
+                    fanfare.forEach((n, idx) => {
+                        playSparkleNote(n, now + idx * 0.048, 0.32, 0.10, 'triangle');
+                    });
+                } else if (type === 'crash') {
+                    // Fairy-tale descending music-box chime + gentle poof for Game Over
+                    const sadFairyNotes = [783.99, 698.46, 622.25, 523.25, 392.0]; // G5 -> F5 -> Eb5 -> C5 -> G4
+                    sadFairyNotes.forEach((n, idx) => {
+                        playSparkleNote(n, now + idx * 0.09, 0.36, 0.12, 'triangle');
+                    });
+
+                    // Soft low fairy-dust thud underneath
+                    const bass = audioCtx.createOscillator();
+                    const bassGain = audioCtx.createGain();
+                    bass.type = 'sine';
+                    bass.frequency.setValueAtTime(190, now);
+                    bass.frequency.exponentialRampToValueAtTime(65, now + 0.45);
+                    bassGain.gain.setValueAtTime(0.16, now);
+                    bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+                    bass.connect(bassGain);
+                    bassGain.connect(audioCtx.destination);
+                    bass.start(now);
+                    bass.stop(now + 0.5);
+                } else if (type === 'wand') {
+                    // Magical fairy wand glissando shimmer
+                    const wandNotes = [659.25, 880, 1174.66, 1396.91, 1760, 2349.32];
+                    wandNotes.forEach((n, idx) => {
+                        playSparkleNote(n, now + idx * 0.045, 0.38, 0.12, 'sine');
+                    });
+                } else if (type === 'shieldBlock') {
+                    // Crystal fairy shield chime deflection
+                    playSparkleNote(880, now, 0.18, 0.12, 'triangle');
+                    playSparkleNote(1318.51, now + 0.04, 0.22, 0.11, 'sine');
+                }
+            } catch (e) {
+                // Ignore audio block errors on restricted browsers
+            }
+        }
+
+        /* ==========================================================================
+           CANVAS SETUP & RESPONSIVE RESIZING
+           ========================================================================== */
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+        let leopardPattern = null;
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            leopardPattern = createLeopardPattern(ctx);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        /* ==========================================================================
+           GAME STATE & ENTITIES
+           ========================================================================== */
+        let gameState = 'START'; // 'START', 'PLAYING', 'GAMEOVER', 'VICTORY'
+        let frameCount = 0;
+        let currentLevel = 1;
+        let bestLevel = parseInt(localStorage.getItem('butterFlyBestLevel') || '1', 10);
+        let cashScore = 0;
+        let levelBannerTimer = 0;
+
+        // UI Elements
+        const hudLevel = document.getElementById('hud-level');
+        const hudCash = document.getElementById('hud-cash');
+        const hudBest = document.getElementById('hud-best');
+        const startOverlay = document.getElementById('start-overlay');
+        const gameoverOverlay = document.getElementById('gameover-overlay');
+        const victoryOverlay = document.getElementById('victory-overlay');
+        const gameoverMsg = document.getElementById('gameover-msg');
+        const gameoverStats = document.getElementById('gameover-stats');
+        const victoryStats = document.getElementById('victory-stats');
+
+        hudBest.textContent = bestLevel;
+
+        // Player: Stick of Butter with Wings
+        const butter = {
+            x: 130,
+            y: 200,
+            width: 52,
+            height: 26,
+            vy: 0,
+            rotation: 0,
+            wingAngle: 0
+        };
+
+        // Arrays for active obstacles, cash stacks, fairy wands, background clouds, and sparkles
+        let obstacles = [];
+        let cashStacks = [];
+        let fairyWands = [];
+        let clouds = [];
+        let particles = [];
+        let wandSpawnTimer = WAND_SPAWN_SECONDS;
+        let shieldTimeLeft = 0;
+
+        // Initialize soft pink & cream clouds
+        function initClouds() {
+            clouds = [];
+            for (let i = 0; i < 6; i++) {
+                clouds.push({
+                    x: Math.random() * canvas.width,
+                    y: 40 + Math.random() * (canvas.height * 0.55),
+                    scale: 0.6 + Math.random() * 0.7,
+                    speed: 0.35 + Math.random() * 0.45
+                });
+            }
+        }
+
+        function resetGame() {
+            currentLevel = 1;
+            cashScore = 0;
+            frameCount = 0;
+            obstacles = [];
+            cashStacks = [];
+            fairyWands = [];
+            particles = [];
+            levelBannerTimer = 90;
+            wandSpawnTimer = WAND_SPAWN_SECONDS;
+            shieldTimeLeft = 0;
+
+            butter.x = Math.min(140, canvas.width * 0.22);
+            butter.y = canvas.height * 0.45;
+            butter.vy = 0;
+            butter.rotation = 0;
+
+            initClouds();
+            updateHUD();
+        }
+
+        function updateHUD() {
+            hudLevel.textContent = currentLevel;
+            hudCash.textContent = cashScore.toLocaleString();
+            if (currentLevel > bestLevel) {
+                bestLevel = currentLevel;
+                localStorage.setItem('butterFlyBestLevel', bestLevel.toString());
+            }
+            hudBest.textContent = bestLevel;
+        }
+
+        function getCurrentSpeed() {
+            return BASE_GAME_SPEED + (currentLevel - 1) * SPEED_GAIN_PER_LEVEL;
+        }
+
+        function getCurrentGap() {
+            const shrink = (currentLevel - 1) * 0.55;
+            return Math.max(MIN_GAP_HEIGHT, OBSTACLE_GAP_HEIGHT - shrink);
+        }
+
+        /* ==========================================================================
+           INPUT CONTROLS (SPACEBAR, CLICK, TOUCH)
+           ========================================================================== */
+        function triggerFlap() {
+            if (gameState === 'PLAYING') {
+                butter.vy = JUMP_STRENGTH;
+                butter.wingAngle = -0.9;
+                playTone('flap');
+                spawnSparkles(butter.x - 10, butter.y + 8, COLORS.pink, 5);
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (gameState === 'START') {
+                    startGame();
+                } else if (gameState === 'PLAYING') {
+                    triggerFlap();
+                } else if (gameState === 'GAMEOVER' || gameState === 'VICTORY') {
+                    startGame();
+                }
+            }
+        });
+
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (gameState === 'PLAYING') {
+                triggerFlap();
+            }
+        });
+
+        document.getElementById('flap-btn').addEventListener('click', () => {
+            if (gameState === 'START') startGame();
+            else if (gameState === 'PLAYING') triggerFlap();
+        });
+
+        document.getElementById('start-btn').addEventListener('click', startGame);
+        document.getElementById('restart-btn').addEventListener('click', startGame);
+        document.getElementById('play-again-btn').addEventListener('click', startGame);
+
+        const muteBtn = document.getElementById('mute-btn');
+        const topMuteBtn = document.getElementById('top-mute-btn');
+
+        function toggleMuteAudio() {
+            soundEnabled = !soundEnabled;
+            muteBtn.textContent = soundEnabled ? 'Sound: ON' : 'Sound: OFF';
+            topMuteBtn.textContent = soundEnabled ? '🔊 Mute' : '🔇 Unmute';
+            topMuteBtn.classList.toggle('is-muted', !soundEnabled);
+            if (soundEnabled) {
+                playTone('flap');
+            }
+        }
+
+        muteBtn.addEventListener('click', toggleMuteAudio);
+        topMuteBtn.addEventListener('click', toggleMuteAudio);
+
+        function startGame() {
+            resetGame();
+            gameState = 'PLAYING';
+            startOverlay.classList.add('hidden');
+            gameoverOverlay.classList.add('hidden');
+            victoryOverlay.classList.add('hidden');
+            triggerFlap();
+        }
+
+        function triggerGameOver() {
+            if (gameState !== 'PLAYING') return;
+            gameState = 'GAMEOVER';
+            playTone('crash');
+            spawnSparkles(butter.x, butter.y, COLORS.red, 18);
+
+            gameoverMsg.textContent = `You banged into an obstacle on Level ${currentLevel} of ${TOTAL_LEVELS}!`;
+            gameoverStats.textContent = `Cash Collected: $${cashScore.toLocaleString()} | Best Level: ${bestLevel}`;
+            gameoverOverlay.classList.remove('hidden');
+        }
+
+        function triggerVictory() {
+            gameState = 'VICTORY';
+            playTone('levelup');
+            victoryStats.textContent = `All 100 Levels Completed! Total Cash: $${cashScore.toLocaleString()}`;
+            victoryOverlay.classList.remove('hidden');
+        }
+
+        /* ==========================================================================
+           SPAWNING OBSTACLES & STACKS OF CASH
+           ========================================================================== */
+        function spawnObstacleAndCash(levelNumber) {
+            const gap = getCurrentGap();
+            const minMargin = 58;
+            const groundHeight = 34;
+            const playableHeight = canvas.height - groundHeight;
+            const maxTopHeight = playableHeight - gap - minMargin;
+            const topHeight = Math.max(minMargin, Math.random() * maxTopHeight);
+            const bottomY = topHeight + gap;
+
+            const obstacleWidth = 66;
+            const spawnX = canvas.width + 20;
+
+            obstacles.push({
+                x: spawnX,
+                width: obstacleWidth,
+                topHeight: topHeight,
+                bottomY: bottomY,
+                levelTag: levelNumber,
+                passed: false
+            });
+
+            // Spawn a stack of cash inside the gap or slightly ahead between obstacles
+            const cashOffsetX = Math.random() > 0.45 ? obstacleWidth / 2 : obstacleWidth + 95;
+            const cashY = topHeight + gap * (0.28 + Math.random() * 0.44);
+
+            cashStacks.push({
+                x: spawnX + cashOffsetX,
+                y: cashY,
+                width: 38,
+                height: 24,
+                bobOffset: Math.random() * Math.PI * 2,
+                collected: false
+            });
+        }
+
+        function spawnSparkles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 5.5,
+                    vy: (Math.random() - 0.5) * 5.5,
+                    size: 3 + Math.random() * 4,
+                    color: color,
+                    life: 24 + Math.random() * 14
+                });
+            }
+        }
+
+        function spawnFairyWand() {
+            const groundHeight = 34;
+            const playableHeight = canvas.height - groundHeight;
+            let wandY = playableHeight * (0.25 + Math.random() * 0.5);
+
+            // Align safely inside the latest obstacle gap if one is near the right edge
+            if (obstacles.length > 0) {
+                const latestObs = obstacles[obstacles.length - 1];
+                if (latestObs.x > canvas.width - 140) {
+                    wandY = (latestObs.topHeight + latestObs.bottomY) / 2;
+                }
+            }
+
+            fairyWands.push({
+                x: canvas.width + 45,
+                y: wandY,
+                radius: 24,
+                bobOffset: Math.random() * Math.PI * 2,
+                collected: false
+            });
+        }
+
+        /* ==========================================================================
+           CUSTOM CANVAS DRAWINGS (BUTTER STICK, WINGS, CASH STACKS, OBSTACLES)
+           ========================================================================== */
+        function drawBackground() {
+            // Soft Pink-to-Cream vertical gradient sky
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            skyGrad.addColorStop(0, COLORS.pink);
+            skyGrad.addColorStop(0.55, '#fff0fa');
+            skyGrad.addColorStop(1, COLORS.cream);
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Decorative subtle cursive watermark in background
+            ctx.save();
+            ctx.fillStyle = 'rgba(230, 0, 35, 0.06)';
+            ctx.font = '72px "Pacifico", cursive';
+            ctx.textAlign = 'center';
+            ctx.fillText('Butter Fly', canvas.width / 2, canvas.height * 0.48);
+            ctx.restore();
+
+            // Fluffy cream & pink clouds
+            clouds.forEach(c => {
+                ctx.save();
+                ctx.translate(c.x, c.y);
+                ctx.scale(c.scale, c.scale);
+                ctx.fillStyle = COLORS.cream;
+                ctx.strokeStyle = 'rgba(17, 17, 17, 0.12)';
+                ctx.lineWidth = 2;
+
+                ctx.beginPath();
+                ctx.arc(0, 0, 24, 0, Math.PI * 2);
+                ctx.arc(22, -6, 28, 0, Math.PI * 2);
+                ctx.arc(46, 0, 22, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+        }
+
+        function drawGround() {
+            const groundHeight = 34;
+            const y = canvas.height - groundHeight;
+
+            // Leopard print runway floor!
+            ctx.fillStyle = leopardPattern || COLORS.pink;
+            ctx.fillRect(0, y, canvas.width, groundHeight);
+
+            // Bold black & red trim line
+            ctx.fillStyle = COLORS.black;
+            ctx.fillRect(0, y, canvas.width, 5);
+            ctx.fillStyle = COLORS.red;
+            ctx.fillRect(0, y + 5, canvas.width, 3);
+        }
+
+        function drawObstacles() {
+            const groundHeight = 34;
+
+            obstacles.forEach(obs => {
+                // Draw Top & Bottom Glam Pillars
+                const drawPillar = (x, y, w, h, isTop) => {
+                    if (h <= 0) return;
+
+                    // Main Cream & Pink striped pillar body
+                    ctx.fillStyle = COLORS.cream;
+                    ctx.fillRect(x, y, w, h);
+
+                    // Pink accent panel inside pillar
+                    ctx.fillStyle = COLORS.pink;
+                    ctx.fillRect(x + 8, y, w - 16, h);
+
+                    // Black outline
+                    ctx.strokeStyle = COLORS.black;
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(x, y, w, h);
+
+                    // Leopard print cuff at the gap edge!
+                    const cuffHeight = 24;
+                    const cuffY = isTop ? (y + h - cuffHeight) : y;
+                    ctx.fillStyle = leopardPattern || COLORS.red;
+                    ctx.fillRect(x - 5, cuffY, w + 10, cuffHeight);
+
+                    ctx.strokeStyle = COLORS.black;
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(x - 5, cuffY, w + 10, cuffHeight);
+
+                    // Red glam stripe on cuff
+                    ctx.fillStyle = COLORS.red;
+                    ctx.fillRect(x - 3, isTop ? cuffY : cuffY + cuffHeight - 5, w + 6, 5);
+                };
+
+                // Top pillar
+                drawPillar(obs.x, 0, obs.width, obs.topHeight, true);
+
+                // Bottom pillar
+                const bottomHeight = canvas.height - groundHeight - obs.bottomY;
+                drawPillar(obs.x, obs.bottomY, obs.width, bottomHeight, false);
+
+                // Level number badge on the bottom pillar cuff
+                ctx.save();
+                ctx.fillStyle = COLORS.cream;
+                ctx.strokeStyle = COLORS.black;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(obs.x + obs.width / 2 - 20, obs.bottomY + 32, 40, 20, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = COLORS.red;
+                ctx.font = '800 11px "Poppins", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`L${obs.levelTag}`, obs.x + obs.width / 2, obs.bottomY + 46);
+                ctx.restore();
+            });
+        }
+
+        function drawCashStacks() {
+            cashStacks.forEach(cash => {
+                if (cash.collected) return;
+
+                const bobY = cash.y + Math.sin(frameCount * 0.08 + cash.bobOffset) * 5;
+
+                ctx.save();
+                ctx.translate(cash.x, bobY);
+
+                // Soft pink glow behind cash stack
+                ctx.fillStyle = 'rgba(255, 222, 246, 0.75)';
+                ctx.beginPath();
+                ctx.arc(0, 0, 25, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 3D Stacked Bills Effect (Bottom layers)
+                for (let layer = 2; layer >= 0; layer--) {
+                    const offsetY = layer * 3 - 3;
+                    ctx.fillStyle = layer === 0 ? COLORS.cashGreen : COLORS.cashDark;
+                    ctx.strokeStyle = COLORS.black;
+                    ctx.lineWidth = 2;
+
+                    ctx.beginPath();
+                    ctx.roundRect(-cash.width / 2, -cash.height / 2 + offsetY, cash.width, cash.height, 4);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                // Top bill inner cream border
+                ctx.strokeStyle = COLORS.cream;
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(-cash.width / 2 + 4, -cash.height / 2 + 1, cash.width - 8, cash.height - 8);
+
+                // Red & Pink designer currency strap around middle of stack
+                ctx.fillStyle = COLORS.red;
+                ctx.fillRect(-5, -cash.height / 2 - 3, 10, cash.height + 5);
+                ctx.strokeStyle = COLORS.black;
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(-5, -cash.height / 2 - 3, 10, cash.height + 5);
+
+                // Dollar sign ($)
+                ctx.fillStyle = COLORS.cream;
+                ctx.font = '800 11px "Poppins", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('$', 0, 3);
+
+                ctx.restore();
+            });
+        }
+
+        function drawFairyWands() {
+            fairyWands.forEach(wand => {
+                if (wand.collected) return;
+
+                const bobY = wand.y + Math.sin(frameCount * 0.1 + wand.bobOffset) * 7;
+                const pulse = 1 + Math.sin(frameCount * 0.16) * 0.12;
+
+                ctx.save();
+                ctx.translate(wand.x, bobY);
+
+                // Radiant Pink, Cream & Red Magical Aura
+                const auraGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, 36 * pulse);
+                auraGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+                auraGrad.addColorStop(0.45, 'rgba(255, 222, 246, 0.85)');
+                auraGrad.addColorStop(0.8, 'rgba(230, 0, 35, 0.25)');
+                auraGrad.addColorStop(1, 'rgba(255, 222, 246, 0)');
+                ctx.fillStyle = auraGrad;
+                ctx.beginPath();
+                ctx.arc(0, 0, 36 * pulse, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Tilt wand diagonally
+                ctx.rotate(-0.55);
+
+                // Wand Handle (Black & Pink Striped Ribbon Handle)
+                ctx.fillStyle = COLORS.black;
+                ctx.strokeStyle = COLORS.cream;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(-22, -3, 26, 6, 3);
+                ctx.fill();
+                ctx.stroke();
+
+                // Pink & Red Ribbon Accents on Handle
+                ctx.fillStyle = COLORS.pink;
+                ctx.fillRect(-16, -2, 4, 4);
+                ctx.fillRect(-6, -2, 4, 4);
+                ctx.fillStyle = COLORS.red;
+                ctx.beginPath();
+                ctx.arc(2, 0, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = COLORS.black;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // Sparkling 5-Point Star Tip
+                ctx.save();
+                ctx.translate(10, 0);
+                ctx.rotate(frameCount * 0.04);
+                ctx.fillStyle = COLORS.cream;
+                ctx.strokeStyle = COLORS.black;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                const spikes = 5;
+                const outerR = 13;
+                const innerR = 6;
+                for (let i = 0; i < spikes * 2; i++) {
+                    const r = i % 2 === 0 ? outerR : innerR;
+                    const angle = (i * Math.PI) / spikes - Math.PI / 2;
+                    const sx = Math.cos(angle) * r;
+                    const sy = Math.sin(angle) * r;
+                    if (i === 0) ctx.moveTo(sx, sy);
+                    else ctx.lineTo(sx, sy);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Inner Red Gem in Center of Star
+                ctx.fillStyle = COLORS.red;
+                ctx.beginPath();
+                ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // Orbiting Twinkle Sparkles around the Wand
+                for (let s = 0; s < 3; s++) {
+                    const a = frameCount * 0.09 + (s * Math.PI * 2) / 3;
+                    const tx = Math.cos(a) * 22;
+                    const ty = Math.sin(a) * 22;
+                    ctx.fillStyle = s % 2 === 0 ? COLORS.red : '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(tx, ty, 2.3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            });
+        }
+
+        function drawButterCharacter() {
+            ctx.save();
+            ctx.translate(butter.x, butter.y);
+
+            // Tilt butter slightly based on vertical velocity
+            const targetRot = Math.max(-0.42, Math.min(0.55, butter.vy * 0.055));
+            butter.rotation += (targetRot - butter.rotation) * 0.2;
+            ctx.rotate(butter.rotation);
+
+            const w = butter.width;
+            const h = butter.height;
+            const wingFlap = Math.sin(frameCount * 0.35) * 0.45 + butter.wingAngle;
+
+            // Helper function to draw cute, layered feathery angel wings
+            const drawAngelWing = (isFront) => {
+                ctx.save();
+                if (isFront) {
+                    ctx.translate(-4, -2);
+                    ctx.rotate(-wingFlap);
+                } else {
+                    ctx.translate(-1, -h / 2 + 2);
+                    ctx.rotate(wingFlap * 0.85 - 0.3);
+                    ctx.scale(0.88, 0.88);
+                }
+
+                // Soft Cream-to-Pink Feather Gradient
+                const wingGrad = ctx.createLinearGradient(0, -30, -32, 10);
+                if (isFront) {
+                    wingGrad.addColorStop(0, '#ffffff');
+                    wingGrad.addColorStop(0.5, COLORS.cream);
+                    wingGrad.addColorStop(1, COLORS.pink);
+                } else {
+                    wingGrad.addColorStop(0, COLORS.cream);
+                    wingGrad.addColorStop(1, '#f7bce8');
+                }
+
+                // Main Scalloped Angel Wing Silhouette (3 rounded primary feathers)
+                ctx.fillStyle = wingGrad;
+                ctx.strokeStyle = COLORS.black;
+                ctx.lineWidth = 2.3;
+                ctx.beginPath();
+                ctx.moveTo(2, 0);
+                // Sweeping top arch to top feather tip
+                ctx.bezierCurveTo(-4, -20, -22, -35, -31, -26);
+                // First scalloped feather tip
+                ctx.bezierCurveTo(-36, -21, -32, -13, -24, -10);
+                // Second middle scalloped feather tip
+                ctx.bezierCurveTo(-33, -8, -32, 1, -22, 1);
+                // Third lower scalloped feather tip
+                ctx.bezierCurveTo(-29, 3, -26, 11, -16, 9);
+                // Curve smoothly back to wing base
+                ctx.bezierCurveTo(-8, 8, -2, 4, 2, 0);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Inner Layer of Cute Fluffy Covert Feathers
+                ctx.fillStyle = isFront ? COLORS.pink : '#f3aee0';
+                ctx.strokeStyle = 'rgba(17, 17, 17, 0.55)';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(0, -1);
+                ctx.bezierCurveTo(-5, -13, -16, -21, -21, -15);
+                ctx.bezierCurveTo(-24, -12, -20, -7, -15, -5);
+                ctx.bezierCurveTo(-20, -3, -18, 3, -12, 3);
+                ctx.bezierCurveTo(-6, 3, -2, 1, 0, -1);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Delicate Feather Separation Lines
+                ctx.strokeStyle = 'rgba(17, 17, 17, 0.45)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(-14, -10);
+                ctx.quadraticCurveTo(-20, -11, -25, -10);
+                ctx.moveTo(-12, -2);
+                ctx.quadraticCurveTo(-18, -1, -23, 1);
+                ctx.stroke();
+
+                // Tiny Glam Red Heart Accent at the Wing Joint
+                if (isFront) {
+                    ctx.fillStyle = COLORS.red;
+                    ctx.beginPath();
+                    ctx.arc(-2, -1, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            };
+
+            // 1. Back Cute Angel Wing
+            drawAngelWing(false);
+
+            // 2. Cute Floating Angel Halo above the Stick of Butter
+            ctx.save();
+            const haloFloat = Math.sin(frameCount * 0.14) * 1.5;
+            ctx.translate(4, -h / 2 - 15 + haloFloat);
+            ctx.rotate(-0.08);
+            // Soft pink outer glow
+            ctx.strokeStyle = COLORS.pink;
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 13, 4.5, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            // Crisp black & red/gold-cream inner ring
+            ctx.strokeStyle = COLORS.black;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 13, 4.5, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.strokeStyle = COLORS.butterLight;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 11.5, 3.5, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            // 3. 3D Stick of Butter Body
+            // Top highlights (creamy pale butter)
+            ctx.fillStyle = COLORS.butterLight;
+            ctx.strokeStyle = COLORS.black;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(-w / 2, -h / 2);
+            ctx.lineTo(-w / 2 + 8, -h / 2 - 7);
+            ctx.lineTo(w / 2 + 6, -h / 2 - 7);
+            ctx.lineTo(w / 2, -h / 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Right 3D end face of butter stick
+            ctx.fillStyle = COLORS.butterShade;
+            ctx.beginPath();
+            ctx.moveTo(w / 2, -h / 2);
+            ctx.lineTo(w / 2 + 6, -h / 2 - 7);
+            ctx.lineTo(w / 2 + 6, h / 2 - 7);
+            ctx.lineTo(w / 2, h / 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Front main stick face
+            ctx.fillStyle = COLORS.butterBody;
+            ctx.beginPath();
+            ctx.roundRect(-w / 2, -h / 2, w, h, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            // Measurement wrapper markings on the stick of butter (in Red!)
+            ctx.strokeStyle = COLORS.red;
+            ctx.lineWidth = 1.8;
+            for (let m = -14; m <= 6; m += 10) {
+                ctx.beginPath();
+                ctx.moveTo(m, -h / 2 + 2);
+                ctx.lineTo(m, -h / 2 + 7);
+                ctx.stroke();
+            }
+
+            // Cute Face on the Stick of Butter
+            // Eye
+            ctx.fillStyle = COLORS.black;
+            ctx.beginPath();
+            ctx.arc(w / 2 - 11, -2, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Eye sparkle
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(w / 2 - 10, -3.2, 1.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Rosy pink cheek
+            ctx.fillStyle = '#ff85c0';
+            ctx.beginPath();
+            ctx.ellipse(w / 2 - 14, 4, 4, 2.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cute smile
+            ctx.strokeStyle = COLORS.black;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(w / 2 - 8, 3, 3.2, 0.1, Math.PI - 0.1);
+            ctx.stroke();
+
+            // 4. Front Cute Angel Wing
+            drawAngelWing(true);
+
+            ctx.restore();
+
+            // 5. Glowing 5-Second Fairy Shield Bubble around Butter Stick
+            if (shieldTimeLeft > 0) {
+                ctx.save();
+                ctx.translate(butter.x, butter.y);
+                const pulseR = 42 + Math.sin(frameCount * 0.25) * 2.5;
+                // Flash warning in last 1.2 seconds
+                const isExpiring = shieldTimeLeft < 1.2 && Math.floor(frameCount * 0.35) % 2 === 0;
+                ctx.globalAlpha = isExpiring ? 0.35 : 0.85;
+
+                const bubbleGrad = ctx.createRadialGradient(0, 0, 12, 0, 0, pulseR);
+                bubbleGrad.addColorStop(0, 'rgba(255, 222, 246, 0.05)');
+                bubbleGrad.addColorStop(0.75, 'rgba(255, 222, 246, 0.38)');
+                bubbleGrad.addColorStop(1, 'rgba(230, 0, 35, 0.55)');
+
+                ctx.fillStyle = bubbleGrad;
+                ctx.strokeStyle = COLORS.black;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(0, 0, pulseR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Inner pink shimmer ring
+                ctx.strokeStyle = COLORS.pink;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(0, 0, pulseR - 3, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        function drawParticles() {
+            particles.forEach(p => {
+                ctx.save();
+                ctx.fillStyle = p.color;
+                ctx.strokeStyle = COLORS.black;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            });
+        }
+
+        function drawLevelBanner() {
+            if (levelBannerTimer <= 0 || gameState !== 'PLAYING') return;
+
+            ctx.save();
+            const alpha = Math.min(1, levelBannerTimer / 25);
+            ctx.globalAlpha = alpha;
+
+            const boxW = 230;
+            const boxH = 44;
+            const bx = canvas.width / 2 - boxW / 2;
+            const by = 22;
+
+            ctx.fillStyle = COLORS.black;
+            ctx.strokeStyle = COLORS.pink;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, boxW, boxH, 999);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = COLORS.pink;
+            ctx.font = '800 16px "Poppins", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`LEVEL ${currentLevel} OF ${TOTAL_LEVELS}`, canvas.width / 2, by + 28);
+            ctx.restore();
+        }
+
+        function drawShieldTimerBar() {
+            if (shieldTimeLeft <= 0 || gameState !== 'PLAYING') return;
+
+            ctx.save();
+            const barW = 240;
+            const barH = 26;
+            const bx = canvas.width / 2 - barW / 2;
+            const by = levelBannerTimer > 0 ? 74 : 22;
+            const pct = Math.max(0, Math.min(1, shieldTimeLeft / SHIELD_DURATION_SEC));
+
+            // Outer Glam Pill Container
+            ctx.fillStyle = COLORS.black;
+            ctx.strokeStyle = COLORS.pink;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, barW, barH, 999);
+            ctx.fill();
+            ctx.stroke();
+
+            // Inner Progress Bar Track
+            const pad = 4;
+            const innerW = (barW - pad * 2) * pct;
+            if (innerW > 0) {
+                const fillGrad = ctx.createLinearGradient(bx, by, bx + barW, by);
+                fillGrad.addColorStop(0, COLORS.red);
+                fillGrad.addColorStop(0.5, COLORS.pink);
+                fillGrad.addColorStop(1, COLORS.cream);
+
+                ctx.fillStyle = fillGrad;
+                ctx.beginPath();
+                ctx.roundRect(bx + pad, by + pad, innerW, barH - pad * 2, 999);
+                ctx.fill();
+            }
+
+            // Label & Countdown Text
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = COLORS.black;
+            ctx.lineWidth = 3;
+            ctx.font = '800 12px "Poppins", sans-serif';
+            ctx.textAlign = 'center';
+            const labelText = `FAIRY SHIELD: ${shieldTimeLeft.toFixed(1)}s`;
+            ctx.strokeText(labelText, canvas.width / 2, by + 17);
+            ctx.fillText(labelText, canvas.width / 2, by + 17);
+
+            ctx.restore();
+        }
+
+        /* ==========================================================================
+           MAIN GAME LOOP & PHYSICS UPDATE
+           ========================================================================== */
+        let spawnedLevelsCount = 0;
+        let lastFrameTime = 0;
+
+        function update(dt) {
+            // Slowly drift clouds even on start screen
+            clouds.forEach(c => {
+                c.x -= c.speed * dt;
+                if (c.x < -70) c.x = canvas.width + 70;
+            });
+
+            // Update sparkle particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.life -= dt;
+                p.size *= Math.pow(0.95, dt);
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            if (gameState !== 'PLAYING') {
+                // Gentle hover animation on start screen
+                if (gameState === 'START') {
+                    frameCount += dt;
+                    butter.y = canvas.height * 0.45 + Math.sin(frameCount * 0.08) * 10;
+                }
+                return;
+            }
+
+            const prevFrameInt = Math.floor(frameCount);
+            frameCount += dt;
+            const currFrameInt = Math.floor(frameCount);
+
+            if (levelBannerTimer > 0) levelBannerTimer -= dt;
+
+            // Update 15-second rare Fairy Wand spawn timer & active Shield timer
+            const dtSeconds = dt / 60;
+            wandSpawnTimer -= dtSeconds;
+            if (wandSpawnTimer <= 0) {
+                spawnFairyWand();
+                wandSpawnTimer = WAND_SPAWN_SECONDS;
+            }
+            if (shieldTimeLeft > 0) {
+                shieldTimeLeft = Math.max(0, shieldTimeLeft - dtSeconds);
+                if (Math.random() < 0.35) {
+                    spawnSparkles(
+                        butter.x + (Math.random() - 0.5) * 44,
+                        butter.y + (Math.random() - 0.5) * 44,
+                        Math.random() > 0.5 ? COLORS.pink : COLORS.cream,
+                        1
+                    );
+                }
+            }
+
+            // Smooth wing recovery
+            butter.wingAngle *= Math.pow(0.85, dt);
+
+            // Apply Gravity & Velocity to Butter Stick
+            butter.vy += GRAVITY_FORCE * dt;
+            butter.y += butter.vy * dt;
+
+            const speed = getCurrentSpeed() * dt;
+            const groundY = canvas.height - 34;
+
+            // Check Ceiling & Ground Collisions
+            if (butter.y - butter.height / 2 < 0) {
+                butter.y = butter.height / 2;
+                butter.vy = 0;
+            }
+            if (butter.y + butter.height / 2 >= groundY) {
+                butter.y = groundY - butter.height / 2;
+                if (shieldTimeLeft > 0) {
+                    // Fairy shield bounces butter safely off the floor!
+                    butter.vy = JUMP_STRENGTH * 0.85;
+                    playTone('shieldBlock');
+                    spawnSparkles(butter.x, groundY - 8, COLORS.pink, 10);
+                } else {
+                    triggerGameOver();
+                    return;
+                }
+            }
+
+            // Spawn Obstacles up to Level 100
+            if (prevFrameInt === 0 && currFrameInt >= 1) {
+                spawnedLevelsCount = 0;
+            }
+            if (
+                Math.floor(currFrameInt / OBSTACLE_SPAWN_FRAMES) > Math.floor(prevFrameInt / OBSTACLE_SPAWN_FRAMES) &&
+                spawnedLevelsCount < TOTAL_LEVELS
+            ) {
+                spawnedLevelsCount++;
+                spawnObstacleAndCash(spawnedLevelsCount);
+            }
+
+            // Forgiving hitbox for the stick of butter
+            const hitBox = {
+                left: butter.x - butter.width * 0.38,
+                right: butter.x + butter.width * 0.38,
+                top: butter.y - butter.height * 0.36,
+                bottom: butter.y + butter.height * 0.36
+            };
+
+            // Move Obstacles & Check Collisions / Level Progression
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const obs = obstacles[i];
+                obs.x -= speed;
+
+                // Check collision with top or bottom obstacle
+                const withinX = hitBox.right > obs.x && hitBox.left < obs.x + obs.width;
+                const hitTop = hitBox.top < obs.topHeight;
+                const hitBottom = hitBox.bottom > obs.bottomY;
+
+                if (withinX && (hitTop || hitBottom)) {
+                    if (shieldTimeLeft > 0) {
+                        // Shield protects butter and shatters through obstacle safely!
+                        if (!obs.shieldHit) {
+                            obs.shieldHit = true;
+                            playTone('shieldBlock');
+                            spawnSparkles(butter.x + 15, butter.y, COLORS.pink, 14);
+                            spawnSparkles(butter.x + 15, butter.y, COLORS.red, 8);
+                        }
+                    } else {
+                        triggerGameOver();
+                        return;
+                    }
+                }
+
+                // Passed obstacle -> Advance Level!
+                if (!obs.passed && obs.x + obs.width < butter.x) {
+                    obs.passed = true;
+                    if (obs.levelTag >= TOTAL_LEVELS) {
+                        currentLevel = TOTAL_LEVELS;
+                        updateHUD();
+                        triggerVictory();
+                        return;
+                    } else {
+                        currentLevel = obs.levelTag + 1;
+                        levelBannerTimer = 75;
+                        playTone('levelup');
+                        updateHUD();
+                    }
+                }
+
+                if (obs.x + obs.width < -60) {
+                    obstacles.splice(i, 1);
+                }
+            }
+
+            // Move Stacks of Cash & Check Collection
+            for (let i = cashStacks.length - 1; i >= 0; i--) {
+                const cash = cashStacks[i];
+                cash.x -= speed;
+
+                if (!cash.collected) {
+                    const dx = Math.abs(butter.x - cash.x);
+                    const dy = Math.abs(butter.y - cash.y);
+                    if (dx < (butter.width / 2 + cash.width / 2) && dy < (butter.height / 2 + cash.height / 2)) {
+                        cash.collected = true;
+                        cashScore += CASH_VALUE;
+                        playTone('cash');
+                        spawnSparkles(cash.x, cash.y, COLORS.cashGreen, 12);
+                        spawnSparkles(cash.x, cash.y, COLORS.pink, 8);
+                        updateHUD();
+                    }
+                }
+
+                if (cash.x < -60) {
+                    cashStacks.splice(i, 1);
+                }
+            }
+
+            // Move Rare Sparkly Fairy Wands & Check Collection
+            for (let i = fairyWands.length - 1; i >= 0; i--) {
+                const wand = fairyWands[i];
+                wand.x -= speed;
+
+                if (!wand.collected) {
+                    const dx = butter.x - wand.x;
+                    const dy = butter.y - wand.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < (butter.width * 0.55 + wand.radius)) {
+                        wand.collected = true;
+                        shieldTimeLeft = SHIELD_DURATION_SEC;
+                        playTone('wand');
+                        spawnSparkles(wand.x, wand.y, COLORS.pink, 18);
+                        spawnSparkles(wand.x, wand.y, COLORS.cream, 14);
+                        spawnSparkles(wand.x, wand.y, COLORS.red, 10);
+                    }
+                }
+
+                if (wand.x < -70) {
+                    fairyWands.splice(i, 1);
+                }
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawBackground();
+            drawObstacles();
+            drawCashStacks();
+            drawFairyWands();
+            drawGround();
+            drawButterCharacter();
+            drawParticles();
+            drawLevelBanner();
+            drawShieldTimerBar();
+        }
+
+        function gameLoop(timestamp) {
+            if (!lastFrameTime) lastFrameTime = timestamp;
+            const elapsed = timestamp - lastFrameTime;
+            lastFrameTime = timestamp;
+            // Normalize delta-time to a consistent 60 FPS baseline (clamped to prevent huge jumps)
+            const dt = Math.min(2.5, Math.max(0.5, elapsed / 16.667));
+
+            update(dt);
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Start rendering on window load
+        window.onload = function () {
+            resizeCanvas();
+            initClouds();
+            butter.y = canvas.height * 0.45;
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
